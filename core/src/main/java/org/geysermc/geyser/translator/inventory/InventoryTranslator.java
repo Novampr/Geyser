@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2019-2022 GeyserMC. http://geysermc.org
+ * Copyright (c) 2019-2026 GeyserMC. http://geysermc.org
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -933,6 +933,10 @@ public abstract class InventoryTranslator<Type extends Inventory> {
             // The same packet a Java client sends when clicking a recipe in its recipe book; useMaxItems is what a
             // shift-click on the recipe sends.
             session.sendDownstreamGamePacket(new ServerboundPlaceRecipePacket(inventory.getJavaId(), recipe.id(), timesCrafted > 1));
+            // We filled the grid in our copy only. If the server drops the placement (e.g. Paper's packet limiter) or places
+            // other items, it doesn't know what we changed and won't correct it. A stale state ID on the click below makes it
+            // resend the whole menu (ServerGamePacketListenerImpl#handleContainerClick as of 26.4.1).
+            inventory.incrementStateId(-1);
         } else {
             // Recipes Geyser created itself (e.g. dynamic recipes like firework rockets) have no Java recipe ID and
             // aren't in the Java recipe book, so a Java player fills the grid by hand. Send the fill as clicks instead.
